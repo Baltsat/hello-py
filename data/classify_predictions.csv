@@ -1,0 +1,122 @@
+id,split,domain,label,pred
+t001,test, news,pos,pos
+t002,test, news,neg,neg
+t003,test,news,neutral,neutral
+t004,test, news,pos,pos
+t005,test,news,neg,neg
+t006,test,news,neutral,neg
+t007,test, news ,pos,pos
+t008,test,news,neg,neg
+t009,test,news,neutral,neutral
+t010,test, news ,pos,neg
+t011,test,news,neg,neg
+t012,test,news,neutral,neutral
+t013,test,news ,pos,pos
+t014,test,news,neg,pos
+t015,test,news,neutral,neutral
+t016,test, news,pos,pos
+t017,test,news,neg,neg
+t018,test,news,neutral,neg
+t019,test,news ,pos,pos
+t020,test,news,neg,neg
+t021,test, news,pos,pos
+t022,test,news,neg,neg
+t023,test, news ,pos,pos
+t024,test,news,neg,neg
+t025,test,news,pos,neg
+t026,test,news,neg,neg
+t027,test,news ,pos,pos
+t028,test,news,neg,neg
+t029,test, news,pos,pos
+t030,test,news,neg,pos
+t031,test,blogs ,pos,pos
+t032,test,blogs ,neg,neg
+t033,test,blogs,neutral,neutral
+t034,test, blogs,pos,pos
+t035,test,blogs,neg,neg
+t036,test,blogs,neutral,neg
+t037,test,blogs ,pos,pos
+t038,test,blogs,neg,neg
+t039,test,blogs,neutral,neutral
+t040,test, blogs ,pos,neg
+t041,test,blogs,neg,neg
+t042,test,blogs,neutral,neutral
+t043,test,blogs ,pos,pos
+t044,test,blogs,neg,pos
+t045,test,blogs,neutral,neutral
+t046,test, blogs,pos,pos
+t047,test,blogs,neg,neg
+t048,test,blogs,neutral,neg
+t049,test,blogs ,pos,pos
+t050,test,blogs,neg,neg
+t051,test, blogs,pos,pos
+t052,test,blogs,neg,neg
+t053,test,blogs ,pos,pos
+t054,test,blogs,neg,neg
+t055,test,blogs,pos,neg
+t056,test,blogs,neg,neg
+t057,test, blogs,pos,pos
+t058,test,blogs,neg,neg
+t059,test,blogs ,pos,pos
+t060,test,blogs,neg,pos
+t061,test,news,neutral,neutral
+t062,test,news,neutral,neg
+t063,test,blogs,neutral,neutral
+t064,test,blogs,neutral,neutral
+t065,test,news,pos,pos
+t066,test,news,neg,neg
+t067,test,blogs,pos,pos
+t068,test,blogs,neg,neg
+t069,test,news,pos,pos
+t070,test,news,neg,neg
+t071,test,blogs,pos,pos
+t072,test,blogs,neg,neg
+t073,test,news,pos,pos
+t074,test,news,neg,neg
+t075,test,blogs,pos,pos
+t076,test,blogs,neg,neg
+t077,test,news,pos,neg
+t078,test,news,neg,neg
+t079,test,blogs,pos,pos
+t080,test,blogs,neg,neg
+t081,test,forums,pos,pos
+t082,test,forums,neg,neg
+t083,test,forums,neutral,neutral
+t084,test,forums,pos,pos
+t085,test,forums,neg,neg
+t086,test,forums,neutral,neg
+t087,test,forums,pos,pos
+t088,test,forums,neg,neg
+t089,test,forums,neutral,neutral
+t090,test,forums,pos,neg
+t091,test,forums,neg,neg
+t092,test,forums,neutral,neutral
+t093,test,forums,pos,pos
+t094,test,forums,neg,pos
+t095,test,forums,neutral,neutral
+t096,test,forums,pos,pos
+t097,test,forums,neg,neg
+t098,test,forums,neutral,neg
+t099,test,forums,pos,pos
+t100,test,forums,neg,neg
+v101,val,news,pos,pos
+v102,val,news,neg,neg
+v103,val,news,neutral,neutral
+v104,val,blogs,pos,pos
+v105,val,blogs,neg,neg
+v106,val,blogs,neutral,neutral
+v107,val,forums,pos,pos
+v108,val,forums,neg,neg
+v109,val,forums,neutral,neutral
+v110,val,news,pos,neg
+tr111,train,news,pos,pos
+tr112,train,news,neg,neg
+tr113,train,news,neutral,neutral
+tr114,train,blogs,pos,pos
+tr115,train,blogs,neg,neg
+tr116,train,blogs,neutral,neutral
+tr117,train,forums,pos,pos
+tr118,train,forums,neg,neg
+tr119,train,forums,neutral,neutral
+tr120,train,news,pos,neg
+
