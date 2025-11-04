@@ -73,18 +73,18 @@ flowchart LR
 
 ## Evaluation details and calibration
 
-- Task implemented: compute macro-F1 on a filtered CSV subset and submit a 4-decimal float via tools.
-- Grading: the harness computes a programmatic reference using the same filtering and metric and accepts if the submitted value matches after rounding (abs diff ≤ 1e-4). Multiple correct implementations are allowed.
-- Diagnostics: when a run fails, the harness prints a likely mistake classification (e.g., accuracy instead of macro-F1, included `neutral`, failed to strip whitespace before filtering, non-numeric submission).
-- Calibration: the dataset includes mild whitespace noise in `domain` values (e.g., `" news"`, `"blogs "`). The prompt intentionally omits an explicit stripping requirement to keep the task challenging. The grader remains strict and always strips for the reference.
+-   Task implemented: compute macro-F1 on a filtered CSV subset and submit a 4-decimal float via tools.
+-   Grading: the harness computes a programmatic reference using the same filtering and metric and accepts if the submitted value matches after rounding (abs diff ≤ 1e-4). Multiple correct implementations are allowed.
+-   Diagnostics: when a run fails, the harness prints a likely mistake classification (e.g., accuracy instead of macro-F1, included `neutral`, failed to strip whitespace before filtering, non-numeric submission).
+-   Calibration: the dataset includes mild whitespace noise in `domain` values (e.g., `" news"`, `"blogs "`). The prompt intentionally omits an explicit stripping requirement to keep the task challenging. The grader remains strict and always strips for the reference.
 
 ### Typical model mistakes (why failures occur)
 
-- Computes micro-accuracy (or micro-F1) instead of macro-F1 (unweighted mean of per-class F1 over classes with support).
-- Includes `neutral` in the averaging, contrary to the task.
-- Fails to trim whitespace before filtering by `split/domain/label`, producing a mismatched subset.
-- Submits non-numeric output or prints instead of calling the `submit_answer` tool.
+-   Computes micro-accuracy (or micro-F1) instead of macro-F1 (unweighted mean of per-class F1 over classes with support).
+-   Includes `neutral` in the averaging, contrary to the task.
+-   Fails to trim whitespace before filtering by `split/domain/label`, producing a mismatched subset.
+-   Submits non-numeric output or prints instead of calling the `submit_answer` tool.
 
 ### Current calibration
 
-- On 10 trials, observed pass rate ≈ 30% (within the target 10–40% band).
+-   On 10 trials, observed pass rate ≈ 30% (within the target 10–40% band).
