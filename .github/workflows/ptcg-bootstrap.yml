@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - ptcg-bootstrap-20260726
+  pull_request:
+    branches:
+      - master
   workflow_dispatch:
 
 permissions:
