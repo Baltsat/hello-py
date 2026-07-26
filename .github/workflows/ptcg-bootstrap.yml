@@ -1,4 +1,4 @@
-name: ptcg-public-baselines
+name: ptcg-public-baselines-source
 
 on:
   push:
@@ -40,6 +40,14 @@ jobs:
           fetch_repo naokichi https://github.com/4869naokichi/ptcg-ai.git 8ad10bd804537d7f89fd2381e2a677c525ed3fe1
           fetch_repo chamboabi https://github.com/chamboabi/ptcgai-turnier.git da2db7789e858eff8a02638e9134a12e615a7364
 
+      - name: Retain executable source and evidence only
+        shell: bash
+        run: |
+          set -euxo pipefail
+          find sources -type d \( -name .venv -o -name venv -o -name __pycache__ -o -name node_modules -o -name .pytest_cache -o -name wandb -o -name replays -o -name replay_data -o -name raw_data -o -name images -o -name screenshots \) -prune -exec rm -rf {} + || true
+          find sources -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' -o -iname '*.mp4' -o -iname '*.mov' -o -iname '*.pdf' -o -iname '*.parquet' -o -iname '*.feather' -o -iname '*.arrow' -o -iname '*.npy' -o -iname '*.npz' -o -iname '*.pt' -o -iname '*.pth' -o -iname '*.ckpt' -o -iname '*.onnx' -o -iname '*.pkl' -o -iname '*.pickle' -o -iname '*.ipynb' -o -iname '*.zip' -o -iname '*.tar' -o -iname '*.tar.gz' -o -iname '*.so' -o -iname '*.dll' -o -iname '*.dylib' \) -delete
+          find sources -type f -size +12M -delete
+
       - name: Package and inventory
         shell: bash
         run: |
@@ -69,7 +77,7 @@ jobs:
           out = pathlib.Path('artifact')
           out.mkdir(exist_ok=True)
           (out / 'inventory.json').write_text(json.dumps(inventory, indent=2) + '\n')
-          archive = out / 'ptcg-public-baselines.tar.gz'
+          archive = out / 'ptcg-public-baselines-source.tar.gz'
           subprocess.run(['tar','-czf',str(archive),'-C',str(root),'.'],check=True)
           manifest = {
               'archive': archive.name,
@@ -81,10 +89,10 @@ jobs:
           print(json.dumps(manifest, indent=2))
           PY
 
-      - name: Upload exact public baselines
+      - name: Upload source-only baselines
         uses: actions/upload-artifact@v4
         with:
-          name: ptcg-public-baselines
+          name: ptcg-public-baselines-source
           path: artifact/
           if-no-files-found: error
           compression-level: 0
