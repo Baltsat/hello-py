@@ -1,4 +1,4 @@
-name: ptcg-cabt-bootstrap
+name: ptcg-public-baselines
 
 on:
   push:
@@ -13,69 +13,78 @@ permissions:
   contents: read
 
 jobs:
-  bootstrap:
+  fetch-public-baselines:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download and verify official wheel
+      - name: Fetch exact public revisions
         shell: bash
         run: |
           set -euxo pipefail
-          mkdir -p artifact
-          python - <<'PY'
-          import hashlib, json, pathlib, urllib.request
-          url = 'https://files.pythonhosted.org/packages/77/43/25b4865966bb0fdcd32cf19dbc5c38fcf760ad78af5849f5cbe4da2d57f7/kaggle_environments-1.32.2-py3-none-any.whl'
-          expected = '06f1938859bead29d46fbd069459ba95c5225a44bc5606212baa4c3fca72c073'
-          out = pathlib.Path('artifact/kaggle_environments-1.32.2-py3-none-any.whl')
-          urllib.request.urlretrieve(url, out)
-          digest = hashlib.sha256(out.read_bytes()).hexdigest()
-          assert digest == expected, (digest, expected)
-          meta = {
-              'source_url': url,
-              'sha256': digest,
-              'size_bytes': out.stat().st_size,
-              'upstream_revision': '8418fb28e8a826ca3edff9561cf8e7ba11559e69',
-              'package_version': '1.32.2',
+          mkdir -p sources artifact
+          fetch_repo() {
+            local name="$1" url="$2" sha="$3"
+            git init "sources/$name"
+            git -C "sources/$name" remote add origin "$url"
+            git -C "sources/$name" fetch --depth=1 origin "$sha"
+            git -C "sources/$name" checkout --detach FETCH_HEAD
+            test "$(git -C "sources/$name" rev-parse HEAD)" = "$sha"
+            rm -rf "sources/$name/.git"
           }
-          pathlib.Path('artifact/bootstrap.json').write_text(json.dumps(meta, indent=2) + '\n')
-          print(json.dumps(meta))
-          PY
+          fetch_repo jun-morita https://github.com/Jun-Morita/kaggle-ptcg-ai-battle.git 28fb3608dcf70c3b26d60258a12b84525160a16d
+          fetch_repo lacrimae https://github.com/LacrimaeAware/pokemon-ai-agent.git f20b5b53a9f4f409a75b22e6ac1a261fc55c2750
+          fetch_repo jibai https://github.com/jibai-devs/pkm.git 86c6f5713caf8db6950c199f147ae8df9c4ca260
+          fetch_repo chamakov https://github.com/chamakov/kaggle-pkm-agent.git 317bae995a40ba36aa4b225425bb453153777312
+          fetch_repo naokichi https://github.com/4869naokichi/ptcg-ai.git 8ad10bd804537d7f89fd2381e2a677c525ed3fe1
+          fetch_repo chamboabi https://github.com/chamboabi/ptcgai-turnier.git da2db7789e858eff8a02638e9134a12e615a7364
 
-      - name: Inspect wheel
+      - name: Package and inventory
         shell: bash
         run: |
           set -euxo pipefail
           python - <<'PY'
-          import json, pathlib, zipfile
-          wheel = pathlib.Path('artifact/kaggle_environments-1.32.2-py3-none-any.whl')
-          with zipfile.ZipFile(wheel) as z:
-              names = z.namelist()
-              cabt = [n for n in names if n.startswith('kaggle_environments/envs/cabt/')]
-              required = [
-                  'kaggle_environments/envs/cabt/cabt.py',
-                  'kaggle_environments/envs/cabt/cg/libcg.so',
-                  'kaggle_environments/envs/cabt/cg/game.py',
-                  'kaggle_environments/envs/cabt/cg/sim.py',
-              ]
-              missing = [n for n in required if n not in names]
-              if missing:
-                  raise SystemExit(f'missing: {missing}')
-              summary = {
-                  'wheel_files': len(names),
-                  'cabt_files': len(cabt),
-                  'required_present': required,
-                  'libcg_size_bytes': z.getinfo('kaggle_environments/envs/cabt/cg/libcg.so').file_size,
+          import hashlib, json, pathlib, subprocess
+          root = pathlib.Path('sources')
+          revisions = {
+            'jun-morita': '28fb3608dcf70c3b26d60258a12b84525160a16d',
+            'lacrimae': 'f20b5b53a9f4f409a75b22e6ac1a261fc55c2750',
+            'jibai': '86c6f5713caf8db6950c199f147ae8df9c4ca260',
+            'chamakov': '317bae995a40ba36aa4b225425bb453153777312',
+            'naokichi': '8ad10bd804537d7f89fd2381e2a677c525ed3fe1',
+            'chamboabi': 'da2db7789e858eff8a02638e9134a12e615a7364',
+          }
+          inventory = {'revisions': revisions, 'repositories': {}}
+          for name in revisions:
+              d = root / name
+              files = [p for p in d.rglob('*') if p.is_file()]
+              inventory['repositories'][name] = {
+                  'file_count': len(files),
+                  'bytes': sum(p.stat().st_size for p in files),
+                  'python_files': sum(p.suffix == '.py' for p in files),
+                  'deck_csv_files': [str(p.relative_to(d)) for p in files if p.name == 'deck.csv'],
+                  'main_py_files': [str(p.relative_to(d)) for p in files if p.name == 'main.py'],
               }
-          pathlib.Path('artifact/wheel_inventory.json').write_text(json.dumps(summary, indent=2) + '\n')
-          print(json.dumps(summary))
+          out = pathlib.Path('artifact')
+          out.mkdir(exist_ok=True)
+          (out / 'inventory.json').write_text(json.dumps(inventory, indent=2) + '\n')
+          archive = out / 'ptcg-public-baselines.tar.gz'
+          subprocess.run(['tar','-czf',str(archive),'-C',str(root),'.'],check=True)
+          manifest = {
+              'archive': archive.name,
+              'size_bytes': archive.stat().st_size,
+              'sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
+              **inventory,
+          }
+          (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          print(json.dumps(manifest, indent=2))
           PY
 
-      - name: Upload bootstrap artifact
+      - name: Upload exact public baselines
         uses: actions/upload-artifact@v4
         with:
-          name: ptcg-cabt-bootstrap
+          name: ptcg-public-baselines
           path: artifact/
           if-no-files-found: error
           compression-level: 0
