@@ -1,0 +1,79 @@
+name: ptcg-cabt-bootstrap
+
+on:
+  push:
+    branches:
+      - ptcg-bootstrap-20260726
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify official wheel
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p artifact
+          python - <<'PY'
+          import hashlib, json, pathlib, urllib.request
+          url = 'https://files.pythonhosted.org/packages/77/43/25b4865966bb0fdcd32cf19dbc5c38fcf760ad78af5849f5cbe4da2d57f7/kaggle_environments-1.32.2-py3-none-any.whl'
+          expected = '06f1938859bead29d46fbd069459ba95c5225a44bc5606212baa4c3fca72c073'
+          out = pathlib.Path('artifact/kaggle_environments-1.32.2-py3-none-any.whl')
+          urllib.request.urlretrieve(url, out)
+          digest = hashlib.sha256(out.read_bytes()).hexdigest()
+          assert digest == expected, (digest, expected)
+          meta = {
+              'source_url': url,
+              'sha256': digest,
+              'size_bytes': out.stat().st_size,
+              'upstream_revision': '8418fb28e8a826ca3edff9561cf8e7ba11559e69',
+              'package_version': '1.32.2',
+          }
+          pathlib.Path('artifact/bootstrap.json').write_text(json.dumps(meta, indent=2) + '\n')
+          print(json.dumps(meta))
+          PY
+
+      - name: Inspect wheel
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import json, pathlib, zipfile
+          wheel = pathlib.Path('artifact/kaggle_environments-1.32.2-py3-none-any.whl')
+          with zipfile.ZipFile(wheel) as z:
+              names = z.namelist()
+              cabt = [n for n in names if n.startswith('kaggle_environments/envs/cabt/')]
+              required = [
+                  'kaggle_environments/envs/cabt/cabt.py',
+                  'kaggle_environments/envs/cabt/cg/libcg.so',
+                  'kaggle_environments/envs/cabt/cg/game.py',
+                  'kaggle_environments/envs/cabt/cg/sim.py',
+              ]
+              missing = [n for n in required if n not in names]
+              if missing:
+                  raise SystemExit(f'missing: {missing}')
+              summary = {
+                  'wheel_files': len(names),
+                  'cabt_files': len(cabt),
+                  'required_present': required,
+                  'libcg_size_bytes': z.getinfo('kaggle_environments/envs/cabt/cg/libcg.so').file_size,
+              }
+          pathlib.Path('artifact/wheel_inventory.json').write_text(json.dumps(summary, indent=2) + '\n')
+          print(json.dumps(summary))
+          PY
+
+      - name: Upload bootstrap artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ptcg-cabt-bootstrap
+          path: artifact/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
